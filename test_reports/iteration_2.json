@@ -1,0 +1,42 @@
+{
+  "summary": "Full backend + frontend test for Grihum Earthy Studio. Backend: 10/11 pytest cases pass (paintings=5, artists=4, events=3 with no _id; enquiry POST returns 201 with id+received:true; 422 on invalid email / empty name / empty message; robots.txt and llms.txt served as text/plain). Frontend (preview URL): home collection loads from backend; every painting card has a wa.me WhatsApp link whose decoded text contains the title and price (verified e.g. 'Monsoon Memory' + ₹28,500); painting/artist/event detail modals open, switch via detail-artist-link and detail-work-{id}, and close via close button, backdrop click and Escape; search + filter work; /collection, /artists, /events and /contact pages render their testids and open modals correctly; home and /contact forms POST to /api/enquiries and show success; floating-whatsapp-button and event-reserve-button are wa.me links; theme toggle works; mobile 390px has 0 horizontal overflow; modal content scrolls on mobile; no console errors. One deployment-level issue: the deployed index.html JSON-LD still contains telephone, email, postal address and preview.emergentagent.com URLs, violating the SEO spec.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {
+        "screen": "Deployed index.html (served at preview URL)",
+        "issues": [
+          "JSON-LD @graph contains ArtGallery with telephone '+91 98290 00000', email 'hello@grihumearthy.com', PostalAddress (Shilpgram Road, Udaipur, 313001), hasMap google maps link, and multiple absolute URLs using https://grihum-earthy--0a7kv5aw.preview.emergentagent.com. The source /app/frontend/public/index.html is clean (no phone/email/address, no preview URL). The deployed /app/frontend/build/index.html is stale and needs to be rebuilt from the current public/index.html."
+        ]
+      }
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_api.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "Rebuild/redeploy frontend so the live HTML shell matches /app/frontend/public/index.html (current build/index.html still has telephone, email, postal address and preview.emergentagent.com URLs inside the JSON-LD)."
+  ],
+  "critical_code_review_comments": [
+    "Source public/index.html JSON-LD is clean, but /app/frontend/build/index.html (what the preview URL serves) is stale – rebuild the frontend bundle so SEO payload matches the spec.",
+    "server.py: EnquiryCreate has both 'topic' and 'subject' fields but only 'topic' is documented/used; consider removing the unused 'subject' to simplify the schema.",
+    "No pagination/limits on /api/paintings|artists|events (fine for current small lists, but add limits before loading large catalogues)."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_api.py",
+    "/app/test_reports/iteration_2.json"
+  ],
+  "success_rate": {"backend": "91% (10/11 pytest cases; the failing one is the deployed JSON-LD content)", "frontend": "100% of tested flows"},
+  "test_credentials": "N/A (no auth)",
+  "seed_data_creation": "Two TEST_ enquiries created via POST /api/enquiries (no GET endpoint to clean them up; collection has no PII and no read-back endpoint, so they are harmless).",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Preview URL: https://grihum-earthy--0a7kv5aw.preview.emergentagent.com. Backend tests: `pytest /app/backend/tests/test_api.py`. All UI flows passed on desktop 1920x1080 and mobile 390x844. The only failing area is the deployed /app/frontend/build/index.html (stale JSON-LD). Routing is custom pushState — use page.goto for /collection, /artists, /events, /contact. The /events page shows 3 events: first as featured card with [data-testid=event-register-button], remaining 2 as rows with [data-testid=event-open-{id}]. Home artist/event previews show a subset (2 each), the full lists are on /artists and /events.",
+  "rca of the issue": "Deployed JSON-LD mismatch: /app/frontend/public/index.html contains the minimal, PII-free JSON-LD required by the spec, but /app/frontend/build/index.html (which is what the preview CDN serves) still contains the earlier version with telephone, email, address and preview.emergentagent.com absolute URLs. Reproduction: `curl -s https://grihum-earthy--0a7kv5aw.preview.emergentagent.com/ | grep -i telephone` returns a match, while `grep telephone /app/frontend/public/index.html` returns nothing. Mitigation: run the frontend build step (yarn build) and redeploy so build/index.html is regenerated from public/index.html."
+}
