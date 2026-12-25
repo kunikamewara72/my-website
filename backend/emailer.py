@@ -1,0 +1,70 @@
+import logging
+import os
+from html import escape
+
+import httpx
+from fastapi import HTTPException
+
+from email_guard import _assert_safe_email
+
+logger = logging.getLogger(__name__)
+# `or`, not a default= argument: the platform sets this to "" when it has no value.
+EMAIL_BASE = (os.environ.get("INTEGRATION_PROXY_URL") or "").strip() or "https://integrations.emergentagent.com"
+EMAIL_FROM_NAME = "Rachivyora"
+STUDIO_INBOX = "info@grihumearthystudio.com"
+EMAIL_REPLY_TO = STUDIO_INBOX
+BILLING_CODES = ("insufficient_credits", "integration_disabled", "daily_limit_reached")
+
+
+async def send_email(*, to: list[str], subject: str, html: str, idempotency_key: str | None = None) -> str:
+    """Send one email; `html` comes from a server-side template. Returns the provider id."""
+    _assert_safe_email(subject, html)
+    key = os.environ.get("EMERGENT_EMAIL_KEY")
+    if not key:
+        raise HTTPException(503, "Email is not configured yet")
+    payload = {"to": to, "subject": subject, "html": html, "from_name": EMAIL_FROM_NAME}
+    if EMAIL_REPLY_TO:
+        payload["contact_email"] = EMAIL_REPLY_TO
+    if idempotency_key:
+        payload["idempotency_key"] = idempotency_key
+    async with httpx.AsyncClient(timeout=30) as client:
+        resp = await client.post(f"{EMAIL_BASE.rstrip('/')}/api/v1/email/send",
+                                 headers={"X-Email-Key": key}, json=payload)
+    if resp.status_code == 202:
+        return resp.json().get("id", "")
+    try:
+        err = resp.json()
+    except ValueError:
+        err = {}
+    if err.get("code") in BILLING_CODES:
+        logger.warning("Email paused: %s: %s", err.get("code"), err.get("message", ""))
+        raise HTTPException(503, "Email is temporarily unavailable")
+    if resp.status_code == 422:
+        logger.warning("Email rejected: %s", err.get("error") or resp.text[:200])
+        raise HTTPException(422, "This email could not be sent")
+    if resp.status_code == 429:
+        raise HTTPException(429, "Too many emails, try again in a few minutes")
+    logger.error("Email send failed: %s %s", resp.status_code, resp.text[:200])
+    raise HTTPException(502, "Failed to send email")
+
+
+def _row(label: str, value: str) -> str:
+    return (f'<tr><td style="padding:8px 16px 8px 0;color:#887b70;font-size:13px;vertical-align:top">{label}</td>'
+            f'<td style="padding:8px 0;color:#2c2523;font-size:14px;white-space:pre-wrap">{value}</td></tr>')
+
+
+async def send_enquiry_alert(enquiry: dict) -> str:
+    """Tell the studio inbox about a saved enquiry. The recipient is fixed server-side."""
+    email = escape(enquiry["email"])
+    rows = _row("Name", escape(enquiry["name"])) + _row("Email", f'{email} &nbsp; <a href="mailto:{email}" style="color:#c86d51">Reply to customer</a>')
+    rows += _row("Topic", escape(enquiry["topic"]))
+    if enquiry.get("subject"):
+        rows += _row("About", escape(enquiry["subject"]))
+    rows += _row("Message", escape(enquiry["message"]))
+    html = ('<table role="presentation" width="100%" style="background:#f4efe6"><tr><td style="padding:28px;font-family:Georgia,serif">'
+            '<p style="font-size:22px;color:#4a3b32;margin:0 0 18px">New enquiry from the website</p>'
+            f'<table role="presentation" style="font-family:Arial,sans-serif">{rows}</table>'
+            f'<p style="font-family:Arial,sans-serif;font-size:12px;color:#887b70;margin-top:24px">Sent by {EMAIL_FROM_NAME} website.</p>'
+            '</td></tr></table>')
+    return await send_email(to=[STUDIO_INBOX], subject="New enquiry from your website", html=html,
+                            idempotency_key=f"enquiry-{enquiry['id']}")
