@@ -1,0 +1,21 @@
+# Rachivyora Udaipur
+
+> Where Art Meets Soul. A contemporary art gallery and studio in Udaipur, Rajasthan, India, working with independent Indian artists.
+
+## What the studio offers
+- Original paintings: abstract, modern, landscape, traditional Rajasthani and handmade art
+- Custom painting commissions
+- Art workshops, open studios and exhibitions in Udaipur
+- Painting enquiries by WhatsApp or the website contact form
+
+## Pages
+- /: Home, studio story, featured works, artists and gatherings
+- /collection: Searchable collection of paintings with details for each work
+- /artists: Profiles of the artists and their works
+- /events: Workshops, open studios and exhibitions
+- /contact: Enquiry form and studio contact details
+
+## Contact
+- Phone / WhatsApp: +91 89520 27373
+- Email: info@grihumearthystudio.com
+- Location: Udaipur, Rajasthan, India
