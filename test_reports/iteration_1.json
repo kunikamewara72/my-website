@@ -1,0 +1,31 @@
+{
+  "summary": "Completed public-preview UI testing for the Grihum Earthy Studio single-page gallery. Core desktop/mobile flows passed: hero, smooth collection navigation, search, category filtering, detail modal, contact confirmation, mobile menu, responsive overflow, and back-to-top.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {
+        "screen": "Document metadata",
+        "issues": ["Public preview serves title 'Emergent | Fullstack App' and description 'A product of emergent.sh' instead of the Grihum title and SEO description present in source index.html."]
+      }
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Rebuild/redeploy the frontend so public HTML serves the intended Grihum title and meta description; verify the deployed response directly."
+  ],
+  "critical_code_review_comments": [
+    "The checked-in index.html contains correct SEO metadata, but the public deployment is serving the starter Emergent metadata, indicating stale build/deployment output or an overwrite during publishing."
+  ],
+  "updated_files": ["/app/test_reports/iteration_1.json"],
+  "success_rate": {"backend": "N/A (frontend-only app; no backend API flow)", "frontend": "95%"},
+  "seed_data_creation": "",
+  "retest_needed": true,
+  "should_call_test_agent_after_fix": true,
+  "context_for_next_testing_agent": "Public preview tested at desktop 1920x1080 and mobile 390x844. Search, Modern Art filter, modal open/close, contact success, mobile menu, no horizontal overflow, and back-to-top (after 2.5s) passed. Recheck deployed title/description after rebuild. Instagram and WhatsApp controls are present with sample links; no real contact integration is expected.",
+  "rca of the issue": "GET on the public preview returned starter metadata despite source index.html declaring Grihum metadata. This is most consistent with stale deployment/build output or deployment-time template overwrite, not a browser cache issue."
+}
