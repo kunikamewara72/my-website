@@ -1,0 +1,73 @@
+{
+  "brand_name": "Grihum Earthy Studio Udaipur",
+  "tagline": "Where Art Meets Soul",
+  "archetype": "ORGANIC & EARTHY",
+  "colors": {
+    "base": "#FBF9F5",
+    "cream": "#F4EFE6",
+    "beige": "#E5D9C5",
+    "terracotta": "#C86D51",
+    "terracotta_hover": "#B35B40",
+    "olive_green": "#5A6B5C",
+    "brown": "#4A3B32",
+    "charcoal": "#2C2523",
+    "border_subtle": "rgba(74, 59, 50, 0.15)"
+  },
+  "typography": {
+    "headings": "Cormorant Garamond, Playfair Display, serif",
+    "body": "Plus Jakarta Sans, Inter, sans-serif"
+  },
+  "image_urls": [
+    {
+      "category": "Hero & Abstract Art",
+      "url": "https://images.unsplash.com/photo-1531132076534-0120b6aa12cd?q=85&w=1200&auto=format&fit=crop",
+      "description": "Textured earthy abstract canvas painting in warm brown and cream tones"
+    },
+    {
+      "category": "Canvas Painting",
+      "url": "https://images.unsplash.com/photo-1643756511497-b3e4701ea792?q=85&w=1200&auto=format&fit=crop",
+      "description": "Expressive abstract painting with layered texture"
+    },
+    {
+      "category": "Traditional Art",
+      "url": "https://images.unsplash.com/photo-1704123298887-1bccecc2d44d?q=85&w=1200&auto=format&fit=crop",
+      "description": "Rich traditional landscape oil painting with classical warmth"
+    },
+    {
+      "category": "Pottery & Sculpture",
+      "url": "https://images.unsplash.com/photo-1783033870222-25fcc2008cb1?q=85&w=1200&auto=format&fit=crop",
+      "description": "Handmade terracotta pottery and sculptures from Udaipur studio"
+    },
+    {
+      "category": "Landscape",
+      "url": "https://images.unsplash.com/photo-1742294009985-a688e521f881?q=85&w=1200&auto=format&fit=crop",
+      "description": "Subtle serene landscape artwork with warm meadow tones"
+    }
+  ],
+  "sections": [
+    "Home",
+    "About Us",
+    "Painting Gallery",
+    "Painting Categories",
+    "Painting Details",
+    "Artists",
+    "Custom Paintings",
+    "Art Events & Workshops",
+    "Contact Us"
+  ],
+  "interactive_features": [
+    "Search paintings by name and category",
+    "Filter paintings by category and price range",
+    "Detailed painting view modal with dimensions, material, and inquiry form",
+    "WhatsApp direct enquiry button",
+    "Instagram integrated link",
+    "Custom painting commission request form",
+    "Event booking / workshop registration drawer",
+    "Smooth scroll navigation"
+  ],
+  "accessibility": {
+    "contrast_ratio": "WCAG AA compliant (minimum 4.5:1 for normal text, 3:1 for large text)",
+    "interactive_elements": "Includes data-testid attributes for testing",
+    "motion": "Respects prefers-reduced-motion with gentle transitions"
+  }
+}
